@@ -1,0 +1,8 @@
+{
+  "name": "EchoLearn pp",
+  "description": "A real-time AI-powered study platform with live voice tutoring, adaptive quizzes, and smart analytics.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
