@@ -80,31 +80,38 @@ export const generateNanoBananaVisual = async (prompt: string, isVideo: boolean,
     // Note: Video generation (Veo) has been removed as per request. content isVideo param is ignored.
     const model = 'gemini-2.5-flash-image';
     
-    // Enhanced prompt for better image generation focused on chapter understanding and exam preparation
+    // Ultra-efficient prompt for comprehensive chapter overview images
     const enhancedPrompt = `
-        Create a high-quality, educational illustration optimized for chapter comprehension and last-minute exam revision.
-        
-        Requirements:
-        - Style: Clean, professional, educational diagram/illustration perfect for quick revision
-        - Clarity: Ensure all text, labels, and elements are clearly visible and legible for fast reading
-        - Accuracy: Maintain scientific/academic accuracy in all representations
-        - Color scheme: Use a harmonious, accessible color palette with strategic highlighting for key concepts
-        - Composition: Well-balanced layout optimized for memory retention and quick recall
-        - Detail level: Include essential detail that captures core concepts without overwhelming
-        - Labels: Include clear, concise labels and annotations that serve as memory triggers
-        - Memory aids: Incorporate visual mnemonics, color coding, and spatial organization
-        - Exam focus: Design elements that highlight frequently tested concepts and relationships
-        
-        Educational Optimization:
-        - Use visual hierarchies to show concept relationships (main ideas, supporting details)
-        - Include memory hooks like acronyms, analogies, or visual metaphors
-        - Color-code different types of information (definitions, examples, exceptions)
-        - Add quick-reference elements like key formulas, dates, or terminology
-        - Structure information in ways that facilitate active recall during revision
-        
-        Original request: ${prompt}
-        
-        Generate an image that serves as an effective visual study aid for chapter comprehension and exam preparation, designed for both initial learning and last-minute revision.
+        Generate a single, comprehensive mind-map style diagram that visually summarizes the ENTIRE chapter in one image.
+
+        CORE REQUIREMENTS:
+        - COVER 100% of chapter content: main concepts, subtopics, key definitions, processes, examples, and relationships
+        - STRUCTURE: Central chapter title → Main topics branching out → Sub-concepts with connecting arrows
+        - VISUAL HIERARCHY: Use font sizes (48pt title, 24pt main topics, 16pt subtopics) and colors for categorization
+
+        CONTENT MAPPING:
+        1. IDENTIFY: Extract all major sections, key terms, formulas, examples from the chapter
+        2. ORGANIZE: Group related concepts with clear visual connections
+        3. PRIORITIZE: Highlight exam-relevant concepts with bold colors/stars
+        4. SIMPLIFY: Use icons, diagrams, and visual metaphors for complex ideas
+
+        DESIGN SPECIFICATIONS:
+        - FORMAT: High-resolution infographic (1920x1080 minimum)
+        - COLORS: Blue for main concepts, Green for examples, Red for important formulas, Yellow for key terms
+        - LAYOUT: Left-to-right flow, balanced spacing, no overlapping text
+        - READABILITY: High contrast, sans-serif fonts, clear labels on all elements
+
+        EXAM PREPARATION FEATURES:
+        - Add ⭐ for high-yield topics
+        - Include memory triggers (acronyms, mnemonics)
+        - Show concept relationships with arrows/labels
+        - Add quick-reference boxes for formulas and definitions
+
+        EFFICIENCY: Create maximum educational value in minimum visual space.
+
+        Chapter content: ${prompt}
+
+        Output: One comprehensive, chapter-complete visual study guide.
     `;
     
     const response = await ai.models.generateContent({

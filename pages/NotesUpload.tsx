@@ -22,6 +22,19 @@ export const NotesUpload: React.FC<NotesUploadProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [selectedIndexes, setSelectedIndexes] = useState<Set<number>>(new Set());
+  const [alerts, setAlerts] = useState<{id: string, message: string, type: 'error' | 'success' | 'info'}[]>([]);
+
+  const showAlert = (message: string, type: 'error' | 'success' | 'info' = 'error') => {
+    const id = Date.now().toString();
+    setAlerts(prev => [...prev, { id, message, type }]);
+    setTimeout(() => {
+      setAlerts(prev => prev.filter(alert => alert.id !== id));
+    }, 5000);
+  };
+
+  const dismissAlert = (id: string) => {
+    setAlerts(prev => prev.filter(alert => alert.id !== id));
+  };
 
   const toggleSelection = (index: number) => {
     const next = new Set(selectedIndexes);
@@ -69,7 +82,8 @@ export const NotesUpload: React.FC<NotesUploadProps> = ({
       });
       onNoteCreated(newNote);
       onNoteSelect(newNote);
-    } catch (err: any) { alert(err.message || "Something went wrong."); } finally { setIsProcessing(false); }
+      showAlert("Notes generated successfully!", 'success');
+    } catch (err: any) { showAlert(err.message || "Something went wrong.", 'error'); } finally { setIsProcessing(false); }
   };
 
   const handleDelete = async (e: React.MouseEvent, noteId: string) => {
@@ -86,7 +100,8 @@ export const NotesUpload: React.FC<NotesUploadProps> = ({
       const results = await searchLearningResources(searchQuery);
       setSearchResults(results);
       setSelectedIndexes(new Set());
-    } catch (err: any) { alert("Search failed."); } finally { setIsProcessing(false); }
+      showAlert(`Found ${results.length} learning resources!`, 'success');
+    } catch (err: any) { showAlert("Search failed.", 'error'); } finally { setIsProcessing(false); }
   };
 
   const handleBatchGenerate = async (mode: NoteGenerationMode) => {
@@ -117,11 +132,53 @@ export const NotesUpload: React.FC<NotesUploadProps> = ({
       setSearchResults([]);
       setSelectedIndexes(new Set());
       onNavigate(ViewState.DASHBOARD);
-    } catch (err: any) { alert("Batch generation failed."); } finally { setIsProcessing(false); }
+      showAlert(`Successfully generated ${resources.length} study notes!`, 'success');
+    } catch (err: any) { showAlert("Batch generation failed.", 'error'); } finally { setIsProcessing(false); }
   };
 
   return (
-    <div className="space-y-12 animate-fade-in pb-32 max-w-6xl mx-auto">
+    <div className="space-y-12 animate-fade-in pb-32 max-w-6xl mx-auto relative">
+      {/* Animated Alerts */}
+      <div className="fixed top-4 right-4 z-50 space-y-2 max-w-sm">
+        {alerts.map((alert, index) => (
+          <div
+            key={alert.id}
+            className={`flex items-center justify-between p-4 rounded-2xl shadow-2xl border-2 backdrop-blur-md transform transition-all duration-700 ease-out hover:scale-105 animate-slide-in-right relative overflow-hidden ${
+              alert.type === 'error'
+                ? 'bg-gradient-to-r from-red-500 via-red-600 to-red-700 text-white border-red-400 shadow-red-500/50 animate-alert-shake'
+                : alert.type === 'success'
+                ? 'bg-gradient-to-r from-emerald-500 via-emerald-600 to-emerald-700 text-white border-emerald-400 shadow-emerald-500/50 animate-alert-bounce'
+                : 'bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 text-white border-blue-400 shadow-blue-500/50 animate-alert-pulse'
+            }`}
+            style={{
+              animationDelay: `${index * 0.1}s`,
+              boxShadow: alert.type === 'error' 
+                ? '0 0 30px rgba(239, 68, 68, 0.5), 0 10px 40px rgba(0, 0, 0, 0.3)' 
+                : alert.type === 'success'
+                ? '0 0 30px rgba(16, 185, 129, 0.5), 0 10px 40px rgba(0, 0, 0, 0.3)'
+                : '0 0 30px rgba(59, 130, 246, 0.5), 0 10px 40px rgba(0, 0, 0, 0.3)'
+            }}
+          >
+            {/* Animated background shimmer */}
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer opacity-0 group-hover:opacity-100 transition-opacity duration-500" 
+                 style={{ animation: 'shimmer 2s infinite' }} />
+            
+            <div className="flex items-center space-x-3 flex-1 min-w-0 relative z-10">
+              <div className={`w-3 h-3 rounded-full animate-ping flex-shrink-0 ${
+                alert.type === 'error' ? 'bg-red-200' :
+                alert.type === 'success' ? 'bg-emerald-200' : 'bg-blue-200'
+              }`} />
+              <span className="font-bold text-sm tracking-wide break-words drop-shadow-sm">{alert.message}</span>
+            </div>
+            <button
+              onClick={() => dismissAlert(alert.id)}
+              className="ml-4 p-2 rounded-full hover:bg-white/30 transition-all duration-300 transform hover:rotate-90 hover:scale-110 flex-shrink-0 relative z-10 group"
+            >
+              <X size={16} className="font-bold group-hover:animate-pulse" />
+            </button>
+          </div>
+        ))}
+      </div>
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-white p-12 rounded-[3rem] shadow-sm border border-slate-100">
         <div>
           <h1 className="text-4xl font-black text-slate-900 tracking-tighter leading-none mb-2">Notes Library</h1>
@@ -269,7 +326,7 @@ export const NotesUpload: React.FC<NotesUploadProps> = ({
               <Sparkles className="absolute inset-0 m-auto text-emerald-500 animate-pulse" size={32} />
            </div>
            <h2 className="text-6xl font-black text-slate-900 italic uppercase tracking-tighter mb-4 leading-none">{processingMsg}</h2>
-           <p className="text-emerald-500/30 font-black uppercase tracking-[0.8em] text-[12px] mt-4">Advanced Academic Synthesis Active</p>
+           <p className="text-emerald-500/30 font-black uppercase tracking-[0.8em] text-[12px] mt-4">Echolearn AI</p>
         </div>
       )}
     </div>
