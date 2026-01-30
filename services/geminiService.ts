@@ -15,27 +15,41 @@ export const processNoteContent = async (text: string, mode: NoteGenerationMode 
     const modelId = 'gemini-3-flash-preview';
 
     const prompt = `
-        You are an expert educational assistant specializing in creating comprehensive study materials.
+        You are an expert educational assistant specializing in creating comprehensive study materials optimized for exam preparation and last-minute revision.
         
-        Task: Analyze the provided text and generate high-quality study notes optimized for learning and retention.
+        Task: Analyze the provided text and generate high-quality study notes specifically designed for efficient learning, retention, and exam success.
         
         Mode: ${mode}
         
-        Instructions:
-        1. Create well-structured, markdown-formatted notes with clear headings and subheadings
-        2. Identify and highlight key concepts, definitions, and important facts
-        3. Use bullet points for clarity and easy scanning
-        4. Include relevant examples or analogies where applicable
+        Instructions for Exam-Focused Notes:
+        1. Create well-structured, markdown-formatted notes with clear headings and subheadings optimized for quick scanning
+        2. Identify and highlight key concepts, definitions, formulas, and frequently tested topics
+        3. Use bullet points, numbered lists, and bold text for clarity and easy memorization
+        4. Include relevant examples, case studies, and common exam scenarios
         5. Organize information hierarchically from general concepts to specific details
-        6. For the summary: provide a concise 2-3 sentence overview capturing the main ideas
-        7. For topics: extract 3-7 key topics/themes covered in the content
-        8. For difficulty: assess based on complexity of concepts, prerequisite knowledge, and depth
-        9. For visualPrompt: create a detailed image generation prompt that would help visualize the most important concept, including specific visual elements, style, and educational context
+        6. Add memory aids like acronyms, mnemonics, and visual analogies
+        7. Highlight common mistakes, misconceptions, and exam traps
+        8. Include quick-reference sections for formulas, key dates, terminology
+        9. For the summary: provide a concise 2-3 sentence overview capturing exam-relevant main ideas
+        10. For topics: extract 3-7 key topics/themes most likely to appear on exams
+        11. For difficulty: assess based on exam complexity and typical question types
+        12. For visualPrompt: create a detailed image generation prompt for a revision-focused diagram that includes:
+            - Key concepts with visual memory triggers
+            - Color-coded information hierarchy
+            - Quick-reference elements for last-minute revision
+            - Common exam question patterns and relationships
+        
+        Exam Preparation Optimization:
+        - Structure content to facilitate active recall and spaced repetition
+        - Include practice question cues and self-testing prompts
+        - Highlight connections between topics for comprehensive understanding
+        - Add revision checklists and key points to memorize
+        - Format for both initial study and quick review before exams
         
         Content to analyze:
         ${text.substring(0, 20000)}
         
-        Provide comprehensive, accurate, and educationally valuable output.
+        Provide comprehensive, accurate, and exam-ready educational output.
     `;
 
     const response = await ai.models.generateContent({
@@ -66,22 +80,31 @@ export const generateNanoBananaVisual = async (prompt: string, isVideo: boolean,
     // Note: Video generation (Veo) has been removed as per request. content isVideo param is ignored.
     const model = 'gemini-2.5-flash-image';
     
-    // Enhanced prompt for better image generation
+    // Enhanced prompt for better image generation focused on chapter understanding and exam preparation
     const enhancedPrompt = `
-        Create a high-quality, educational illustration based on the following description.
+        Create a high-quality, educational illustration optimized for chapter comprehension and last-minute exam revision.
         
         Requirements:
-        - Style: Clean, professional, educational diagram/illustration
-        - Clarity: Ensure all text, labels, and elements are clearly visible and legible
+        - Style: Clean, professional, educational diagram/illustration perfect for quick revision
+        - Clarity: Ensure all text, labels, and elements are clearly visible and legible for fast reading
         - Accuracy: Maintain scientific/academic accuracy in all representations
-        - Color scheme: Use a harmonious, accessible color palette suitable for learning
-        - Composition: Well-balanced layout with proper spacing and visual hierarchy
-        - Detail level: Include sufficient detail to convey concepts without overwhelming
-        - Labels: If applicable, include clear labels and annotations
+        - Color scheme: Use a harmonious, accessible color palette with strategic highlighting for key concepts
+        - Composition: Well-balanced layout optimized for memory retention and quick recall
+        - Detail level: Include essential detail that captures core concepts without overwhelming
+        - Labels: Include clear, concise labels and annotations that serve as memory triggers
+        - Memory aids: Incorporate visual mnemonics, color coding, and spatial organization
+        - Exam focus: Design elements that highlight frequently tested concepts and relationships
+        
+        Educational Optimization:
+        - Use visual hierarchies to show concept relationships (main ideas, supporting details)
+        - Include memory hooks like acronyms, analogies, or visual metaphors
+        - Color-code different types of information (definitions, examples, exceptions)
+        - Add quick-reference elements like key formulas, dates, or terminology
+        - Structure information in ways that facilitate active recall during revision
         
         Original request: ${prompt}
         
-        Generate an image that effectively communicates the educational concept with visual clarity and accuracy.
+        Generate an image that serves as an effective visual study aid for chapter comprehension and exam preparation, designed for both initial learning and last-minute revision.
     `;
     
     const response = await ai.models.generateContent({
@@ -140,7 +163,7 @@ export const extractTextFromImage = async (base64Data: string, mimeType: string)
     return response.text || "";
 };
 
-// 4. Generate Action Plan
+// 4. Generate Action Plan for Exam Preparation
 export const generateActionPlan = async (user: UserProfile, stats: DashboardStats, recentNotes: Note[]) => {
     // Fixed: Updated to gemini-3-flash-preview
     const model = 'gemini-3-flash-preview';
@@ -154,25 +177,33 @@ export const generateActionPlan = async (user: UserProfile, stats: DashboardStat
 
     const response = await ai.models.generateContent({
         model: model,
-        contents: `You are an expert educational advisor and study planner.
+        contents: `You are an expert educational advisor and exam preparation strategist specializing in last-minute revision and high-stakes test optimization.
         
-        Task: Create a personalized, actionable study plan for the student based on their performance data and goals.
+        Task: Create a personalized, actionable study plan for exam preparation based on their performance data and goals, with specific focus on efficient revision techniques.
         
         Student Context:
         ${JSON.stringify(context, null, 2)}
         
-        Instructions:
-        1. Analyze the student's weak topics and recent performance trends
-        2. Create a realistic daily plan with 3-5 specific, achievable tasks
+        Instructions for Exam-Focused Plan:
+        1. Analyze the student's weak topics and recent performance trends for exam prediction
+        2. Create a realistic daily plan with 4-6 specific, achievable tasks optimized for exam success
         3. Each daily task should:
-           - Be concrete and measurable
-           - Focus on addressing identified weaknesses
-           - Build progressively on previous learning
-           - Include a mix of review, practice, and new learning
-        4. For micro_fix: Provide ONE immediate, actionable tip (1-2 sentences) that addresses the most critical gap in understanding
-        5. For priority_topic: Identify the single most important topic to focus on next, with brief justification
+           - Be concrete, measurable, and time-bound for exam preparation
+           - Focus on addressing identified weaknesses that appear on exams
+           - Include active recall and spaced repetition techniques
+           - Build progressively from review to practice to application
+           - Incorporate past paper practice and mock exam scenarios
+        4. For micro_fix: Provide ONE immediate, actionable tip (1-2 sentences) that addresses the most critical exam gap
+        5. For priority_topic: Identify the single most important topic to focus on next, with exam relevance justification
         
-        Ensure the plan is motivating, realistic, and directly addresses the student's needs based on their data.`,
+        Exam Preparation Strategies:
+        - Prioritize high-yield topics and frequently tested concepts
+        - Include time management and exam technique practice
+        - Recommend specific revision methods (flashcards, mind maps, practice questions)
+        - Suggest optimal study timing for retention and performance
+        - Include stress management and confidence-building activities
+        
+        Ensure the plan is motivating, realistic, and directly addresses exam success based on their data.`,
         config: {
             responseMimeType: "application/json",
             responseSchema: {
@@ -190,37 +221,46 @@ export const generateActionPlan = async (user: UserProfile, stats: DashboardStat
     return JSON.parse(response.text || "{}") as ActionPlan;
 };
 
-// 5. Concept Reconstruction
+// 5. Concept Reconstruction for Exam Preparation
 export const generateConceptReconstruction = async (concept: string) => {
     // Fixed: Updated to gemini-3-flash-preview
     const model = 'gemini-3-flash-preview';
 
     const response = await ai.models.generateContent({
         model: model,
-        contents: `You are an expert tutor specializing in correcting misconceptions and rebuilding conceptual understanding.
+        contents: `You are an expert tutor specializing in correcting misconceptions and rebuilding conceptual understanding for exam success.
         
-        Task: The student has demonstrated a misunderstanding or knowledge gap regarding: "${concept}"
+        Task: The student has demonstrated a misunderstanding or knowledge gap regarding: "${concept}" - this needs urgent correction for exam preparation.
         
-        Create a targeted mini-lesson to help them reconstruct accurate understanding.
+        Create a targeted mini-lesson focused on exam-relevant understanding and common test scenarios.
         
         Instructions:
-        1. For hints: Provide 3-5 progressive hints that guide thinking without giving away the answer
+        1. For hints: Provide 3-5 progressive hints that guide thinking toward exam-ready understanding
            - Start with gentle nudges toward correct understanding
            - Each hint should build on the previous one
-           - Use questions or analogies to promote active thinking
-        2. For miniLesson: Create a clear, concise explanation (3-5 paragraphs) that:
-           - Identifies the common misconception
-           - Explains why it's incorrect
-           - Builds the correct understanding step-by-step
-           - Uses relatable examples or analogies
-           - Ends with a summary of the key takeaway
-        3. For visualPrompt: Design a detailed image generation prompt for a diagram/illustration that:
+           - Use questions that mirror common exam question patterns
+           - Focus on distinctions that frequently appear on tests
+        2. For miniLesson: Create a clear, concise explanation (3-5 paragraphs) optimized for exam preparation that:
+           - Identifies the common misconception and why it's exam-dangerous
+           - Explains why it's incorrect with exam-relevant examples
+           - Builds the correct understanding step-by-step with test scenarios
+           - Uses analogies that help with multiple-choice and short-answer questions
+           - Includes common wrong answers and why they're incorrect
+           - Ends with exam-focused key takeaways and memory triggers
+        3. For visualPrompt: Design a detailed image generation prompt for a revision diagram that:
            - Visually contrasts the misconception vs. correct understanding
-           - Uses clear labels and visual cues
-           - Includes specific visual elements that aid comprehension
-           - Specifies an educational, clear illustration style
+           - Uses clear labels and visual cues optimized for quick recall
+           - Includes specific visual elements that aid exam performance
+           - Specifies an educational style focused on memory retention
+           - Incorporates color coding for common exam traps
         
-        Focus on clarity, accuracy, and building genuine understanding rather than memorization.`,
+        Focus on clarity, accuracy, and building genuine understanding that translates to exam success rather than memorization.
+        
+        Exam Preparation Emphasis:
+        - Address common exam question types on this topic
+        - Highlight frequently tested distinctions and relationships
+        - Include memory techniques for last-minute revision
+        - Provide practice question frameworks`,
         config: {
             responseMimeType: "application/json",
             responseSchema: {
@@ -238,34 +278,44 @@ export const generateConceptReconstruction = async (concept: string) => {
     return JSON.parse(response.text || "{}");
 };
 
-// 6. Analyze Session Performance
+// 6. Analyze Session Performance for Exam Preparation
 export const analyzeSessionPerformance = async (transcript: string) => {
     // Higher reasoning model for complex evaluation
     const model = 'gemini-3-pro-preview';
 
     const response = await ai.models.generateContent({
         model: model,
-        contents: `You are an expert educational assessor specializing in student performance analysis.
+        contents: `You are an expert educational assessor specializing in exam preparation and performance analysis for high-stakes testing.
         
-        Task: Analyze the provided tutoring session transcript and evaluate the student's performance across multiple dimensions.
+        Task: Analyze the provided tutoring session transcript and evaluate the student's exam readiness across multiple dimensions, with specific focus on last-minute revision needs.
         
         Instructions:
-        1. Clarity (0-100): Assess how clearly the student articulates their thoughts and explanations
-           - Consider coherence, organization of ideas, and communication effectiveness
-           - 0-30: Confused/unclear, 31-60: Somewhat clear with gaps, 61-85: Generally clear, 86-100: Exceptionally articulate
-        2. Depth (0-100): Evaluate the student's depth of understanding of the subject matter
-           - Consider conceptual grasp, ability to connect ideas, and application of knowledge
-           - 0-30: Surface-level only, 31-60: Basic understanding, 61-85: Good depth, 86-100: Mastery-level understanding
-        3. Confidence (0-100): Gauge the student's confidence level based on their responses
-           - Consider certainty in answers, willingness to engage, and self-assurance vs. hesitation
-           - 0-30: Very uncertain, 31-60: Somewhat hesitant, 61-85: Generally confident, 86-100: Highly confident
-        4. Insights: Provide 3-5 specific, actionable insights including:
-           - Identified strengths to build upon
-           - Specific knowledge gaps or misconceptions
-           - Recommended areas for improvement
-           - Suggested next steps for learning
+        1. Clarity (0-100): Assess how clearly the student articulates concepts for exam-style questions
+           - Consider ability to explain concepts concisely and accurately under time pressure
+           - 0-30: Confused/unclear, 31-60: Basic articulation, 61-85: Clear communication, 86-100: Exam-ready precision
+        2. Depth (0-100): Evaluate conceptual mastery needed for exam success
+           - Consider ability to connect ideas, apply knowledge, and handle complex scenarios
+           - 0-30: Surface-level only, 31-60: Basic understanding, 61-85: Strong grasp, 86-100: Mastery-level for exams
+        3. Confidence (0-100): Gauge exam readiness confidence based on responses
+           - Consider certainty in answers, ability to defend reasoning, and test-taking mentality
+           - 0-30: Very uncertain, 31-60: Hesitant but capable, 61-85: Generally confident, 86-100: Exam-ready confidence
+        4. Exam Insights: Provide 5-7 specific, actionable insights focused on exam preparation including:
+           - Critical knowledge gaps that could cause exam failure
+           - Misconceptions that need immediate correction
+           - Weak areas requiring urgent revision
+           - Strengths to leverage during the exam
+           - Specific revision strategies for last-minute preparation
+           - Predicted exam performance areas (likely to score high/low)
+           - Recommended practice question types to focus on
         
-        Base your analysis strictly on evidence from the transcript. Be objective, constructive, and specific.
+        Exam Preparation Focus:
+        - Identify concepts likely to appear on exams
+        - Flag common exam traps and tricky questions
+        - Assess ability to handle time pressure and exam conditions
+        - Evaluate readiness for different question types (MCQ, short answer, essay)
+        - Provide specific, actionable revision recommendations
+        
+        Base your analysis strictly on evidence from the transcript. Be objective, exam-focused, and provide concrete recommendations for improvement.
         
         Transcript:
         ${transcript}`,
